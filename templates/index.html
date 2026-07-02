@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>HeliXplore | Unveiling Unseen Worlds</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --c-bg: #010418;
+            --c-bg-darker: #00020e;
+            --c-primary: #38bdf8; /* Cool Blue - sky-400 */
+            --c-secondary: #a5f3fc; /* Lighter Blue Highlight - cyan-200 */
+            --c-accent: #c084fc; /* Vibrant Purple - purple-400 */
+            --c-accent-glow: rgba(192, 132, 252, 0.5);
+            --c-text: #e0e0e0;
+            --c-text-dark: #010418;
+            --c-glass: rgba(10, 25, 47, 0.6);
+            --c-glass-border: rgba(56, 189, 248, 0.2);
+            --c-glow: rgba(56, 189, 248, 0.4);
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--c-bg); color: var(--c-text); overflow-x: hidden; word-spacing: 1px; letter-spacing: 0.5px; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .font-space-grotesk { font-family: 'Space Grotesk', sans-serif; }
+
+        /* --- Background & Ambiance --- */
+        #background-wrap {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
+            background: linear-gradient(180deg, var(--c-bg-darker) 0%, #001f3f 70%, #010b1a 100%);
+            overflow: hidden;
+        }
+        #particle-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        .bubble {
+            position: absolute;
+            background: rgba(204, 240, 255, 0.1);
+            border: 1px solid rgba(204, 240, 255, 0.15);
+            border-radius: 50%;
+            animation: rise linear infinite;
+            bottom: -150px;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) translateX(0); opacity: 0.8; }
+            100% { transform: translateY(-120vh) translateX(var(--x-drift)); opacity: 0; }
+        }
+
+        /* --- Core Components & Glassmorphism --- */
+        .glassmorphism { background: var(--c-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--c-glass-border); box-shadow: 0 0 30px rgba(56, 189, 248, 0.1); }
+        .hightech-container { position: relative; }
+        .hightech-container::before, .hightech-container::after { content: ''; position: absolute; width: 1.5rem; height: 1.5rem; border-style: solid; border-color: var(--c-primary); opacity: 0.5; transition: all 0.4s ease; pointer-events: none; z-index: 1; }
+        .hightech-container::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+        .hightech-container::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+        .hightech-container:hover::before, .hightech-container:hover::after { opacity: 1; width: calc(100% + 3px); height: calc(100% + 3px); border-color: var(--c-secondary); }
+
+        /* --- Enhanced Readability & Typography --- */
+        .readable-text { line-height: 1.75; }
+        .title-glow { text-shadow: 0 0 8px rgba(165, 243, 252, 0.3), 0 0 12px rgba(56, 189, 248, 0.3), 0 0 20px var(--c-accent-glow); }
+        
+        .glitch-effect { position: relative; }
+        .glitch-effect::before, .glitch-effect::after {
+            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--c-bg); overflow: hidden; clip: rect(0, 900px, 0, 0);
+        }
+        .glitch-effect::before { left: 2px; text-shadow: -2px 0 var(--c-accent); animation: glitch-anim-1 2s infinite linear alternate-reverse; }
+        .glitch-effect::after { left: -2px; text-shadow: -2px 0 var(--c-secondary), 2px 2px var(--c-accent); animation: glitch-anim-2 3s infinite linear alternate-reverse; }
+        @keyframes glitch-anim-1 { 0% { clip: rect(42px, 9999px, 44px, 0); } 5% { clip: rect(12px, 9999px, 60px, 0); } 10% { clip: rect(40px, 9999px, 45px, 0); } 15% { clip: rect(27px, 9999px, 50px, 0); } 20% { clip: rect(15px, 9999px, 2px, 0); } 25% { clip: rect(38px, 9999px, 12px, 0); } 30% { clip: rect(47px, 9999px, 52px, 0); } 35% { clip: rect(20px, 9999px, 19px, 0); } 40% { clip: rect(35px, 9999px, 50px, 0); } 45% { clip: rect(10px, 9999px, 5px, 0); } 50% { clip: rect(25px, 9999px, 35px, 0); } 55% { clip: rect(17px, 9999px, 5px, 0); } 60% { clip: rect(40px, 9999px, 55px, 0); } 65% { clip: rect(22px, 9999px, 18px, 0); } 70% { clip: rect(15px, 9999px, 30px, 0); } 75% { clip: rect(30px, 9999px, 50px, 0); } 80% { clip: rect(19px, 9999px, 45px, 0); } 85% { clip: rect(13px, 9999px, 32px, 0); } 90% { clip: rect(35px, 9999px, 40px, 0); } 95% { clip: rect(42px, 9999px, 14px, 0); } 100% { clip: rect(22px, 9999px, 48px, 0); } }
+        @keyframes glitch-anim-2 { 0% { clip: rect(85px, 9999px, 91px, 0); } 5% { clip: rect(81px, 9999px, 20px, 0); } 10% { clip: rect(30px, 9999px, 25px, 0); } 15% { clip: rect(40px, 9999px, 80px, 0); } 20% { clip: rect(20px, 9999px, 75px, 0); } 25% { clip: rect(50px, 9999px, 80px, 0); } 30% { clip: rect(75px, 9999px, 80px, 0); } 35% { clip: rect(80px, 9999px, 40px, 0); } 40% { clip: rect(30px, 9999px, 70px, 0); } 45% { clip: rect(50px, 9999px, 60px, 0); } 50% { clip: rect(20px, 9999px, 35px, 0); } 55% { clip: rect(40px, 9999px, 15px, 0); } 60% { clip: rect(50px, 9999px, 90px, 0); } 65% { clip: rect(70px, 9999px, 80px, 0); } 70% { clip: rect(30px, 9999px, 20px, 0); } 75% { clip: rect(55px, 9999px, 40px, 0); } 80% { clip: rect(25px, 9999px, 65px, 0); } 85% { clip: rect(45px, 9999px, 50px, 0); } 90% { clip: rect(70px, 9999px, 75px, 0); } 95% { clip: rect(25px, 9999px, 30px, 0); } 100% { clip: rect(50px, 9999px, 60px, 0); } }
+
+        /* --- Page Transitions --- */
+        .page-visible { animation: fadeIn 1s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Scrollbar --- */
+        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: var(--c-bg); } ::-webkit-scrollbar-thumb { background: var(--c-primary); border-radius: 4px; } ::-webkit-scrollbar-thumb:hover { background: var(--c-secondary); }
+
+        /* --- Page 1: AI Core --- */
+        #ai-core { position: relative; width: 500px; height: 500px; display: flex; align-items: center; justify-content: center; }
+        .core-ring { position: absolute; border-radius: 50%; border-style: solid; }
+        .ring1 { width: 100%; height: 100%; border: 1px solid rgba(56, 189, 248, 0.1); animation: rotate-rev 60s linear infinite; }
+        .ring2 { width: 90%; height: 90%; border: 2px solid rgba(56, 189, 248, 0.3); animation: rotate 40s linear infinite; }
+        .ring3 { width: 60%; height: 60%; border: 1px solid rgba(165, 243, 252, 0.4); animation: rotate 25s linear infinite reverse; }
+        #core-center { width: 400px; height: 350px; background: radial-gradient(circle, rgba(1, 4, 24, 0.8) 0%, transparent 70%); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; text-align: center; transition: all .3s; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes rotate-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+        
+        #fasta-input { border: 1px solid var(--c-glass-border); transition: all 0.3s; }
+        #fasta-input:focus { border-color: var(--c-primary); box-shadow: 0 0 15px var(--c-glow), inset 0 0 10px var(--c-glow); }
+        .neon-button {
+            position: relative; overflow: hidden;
+            transition: all .3s ease;
+            box-shadow: 0 0 5px var(--c-accent), 0 0 15px var(--c-accent);
+            background-color: var(--c-accent); color: white;
+            border-radius: 0.5rem; border: 2px solid var(--c-accent);
+        }
+        .neon-button:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 0 10px var(--c-accent-glow), 0 0 30px var(--c-accent-glow), 0 0 60px var(--c-accent-glow);
+            color: white;
+        }
+        .neon-button::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.4), transparent); transition: all 0.7s; }
+        .neon-button:hover::before { left: 100%; }
+
+        /* --- Page 2: Deep Dive Explorer --- */
+        #results-layout { display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; }
+        #side-panel { align-self: start; position: sticky; top: 90px; }
+        .depth-zone-wrapper { position: relative; border-radius: 0.5rem; padding: 1rem; }
+        .blip-container { position: relative; min-height: 120px; }
+        
+        @keyframes bubble-float {
+            0% { transform: translateY(-50%) translateX(0px); }
+            25% { transform: translateY(-53%) translateX(3px); }
+            50% { transform: translateY(-50%) translateX(-3px); }
+            75% { transform: translateY(-47%) translateX(3px); }
+            100% { transform: translateY(-50%) translateX(0px); }
+        }
+
+        .bio-blip {
+            position: absolute; width: 36px; height: 36px; border-radius: 50%;
+            border: 2px solid rgba(204, 240, 255, 0.4);
+            background-size: cover; background-position: center;
+            cursor: pointer; transition: all 0.3s ease;
+            transform: translateY(-50%); z-index: 10;
+            box-shadow: inset 0 -4px 8px rgba(0,0,0,0.4), 0 0 5px rgba(165, 243, 252, 0.2);
+            animation: bubble-float ease-in-out infinite;
+        }
+        .bio-blip::before {
+            content: ''; position: absolute; top: 3px; left: 6px; width: 10px; height: 10px;
+            background: radial-gradient(circle, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%; transform: rotate(-45deg);
+        }
+        .bio-blip:hover {
+            transform: translateY(-50%) scale(1.5); z-index: 20;
+            border-color: var(--c-secondary);
+            box-shadow: inset 0 -4px 8px rgba(0,0,0,0.4), 0 0 15px var(--c-secondary);
+            animation-play-state: paused;
+        }
+        .blip-novel { animation: novel-pulse 2s infinite; border-color: var(--c-accent); }
+        @keyframes novel-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--c-accent-glow); } 50% { box-shadow: 0 0 0 10px rgba(192, 132, 252, 0); } }
+        #blip-tooltip { position: fixed; transform: translate(15px, 15px); pointer-events: none; z-index: 999; }
+        .form-select {
+            -webkit-appearance: none; appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23c084fc' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M8 9l3 3 3-3'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center; background-repeat: no-repeat; background-size: 1.5em 1.5em; padding-right: 2.5rem;
+        }
+
+        .species-list-item.active { background-color: rgba(56, 189, 248, 0.2); border-left: 3px solid var(--c-secondary); }
+        .bio-blip.active {
+            transform: translateY(-50%) scale(1.8); z-index: 25;
+            border-color: var(--c-secondary);
+            box-shadow: inset 0 -4px 8px rgba(0,0,0,0.4), 0 0 25px var(--c-secondary);
+            animation-play-state: paused;
+        }
+        /* Modal Scan Line effect */
+        .scan-line {
+            position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--c-secondary), transparent);
+            box-shadow: 0 0 10px var(--c-secondary);
+            animation: scan 2s cubic-bezier(0.23, 1, 0.32, 1);
+            opacity: 0;
+        }
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div id="background-wrap">
+        <canvas id="particle-canvas"></canvas>
+    </div>
+
+    <div id="app-container">
+        </div>
+    
+    <div id="blip-tooltip" class="hidden glassmorphism rounded-md px-3 py-2 text-sm shadow-lg border border-purple-400/30"></div>
+
+    <div id="details-modal" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 transition-opacity duration-300 opacity-0 pointer-events-none">
+        <div id="modal-content" class="hightech-container glassmorphism rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 md:p-8 relative transform scale-95 transition-all duration-300">
+            </div>
+    </div>
+    
+    <div id="loading-modal" class="fixed inset-0 bg-black/80 flex-col items-center justify-center p-4 z-[60] transition-opacity duration-300 opacity-0 pointer-events-none flex">
+        <div class="w-24 h-24 relative mb-6 animate-spin" style="animation-duration: 3s;">
+            <svg class="w-full h-full text-cyan-400" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 2.5C23.7665 2.5 2.5 23.7665 2.5 50C2.5 76.2335 23.7665 97.5 50 97.5C76.2335 97.5 97.5 76.2335 97.5 50" stroke="var(--c-primary)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M97.5 50C97.5 23.7665 76.2335 2.5 50 2.5" stroke="url(#paint0_linear_1_2)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M26 73C18 66 14 55 15 44" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <path d="M44 85C55 85 66 81 73 73" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <defs><linearGradient id="paint0_linear_1_2" x1="50" y1="2.5" x2="97.5" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="var(--c-accent)" stop-opacity="0"/><stop offset="1" stop-color="var(--c-accent)"/></linearGradient></defs>
+            </svg>
+        </div>
+        <h2 id="loading-status" class="font-orbitron text-2xl font-bold text-purple-300 mb-4 tracking-widest text-center min-h-[32px] w-full"></h2>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // =============================================================================
+    // 1. UI & DATA CONFIGURATION (MODIFIED FOR API INTEGRATION)
+    // =============================================================================
+    
+    // --- SVG Icons for different organism groups ---
+    const logos = {
+        'Chordata': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5f3fc' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s2-7 10-7 10 7 10 7-2 7-10 7-10-7-10-7z'/%3E%3Ccircle cx='8' cy='12' r='1' fill='%23a5f3fc'/%3E%3Cpath d='M16 8l2-4'/%3E%3Ccircle cx='18' cy='4' r='1' fill='%23a5f3fc'/%3E%3C/svg%3E", // Fish Icon
+        'Cnidaria': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5f3fc' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12c0-3.31 2.69-6 6-6s6 2.69 6 6v4H6v-4z'/%3E%3Cpath d='M9 16v2'/%3E%3Cpath d='M12 16v4'/%3E%3Cpath d='M15 16v2'/%3E%3C/svg%3E", // Jellyfish Icon
+        'Proteobacteria': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5f3fc' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M10 10l-2 2'/%3E%3Cpath d='M14 14l2-2'/%3E%3Cpath d='M14 10l2 2'/%3E%3Cpath d='M10 14l-2-2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E", // Bacteria Icon
+        'Mollusca': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5f3fc' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2C8 2 4 6 4 10c0 2 1 4 2 5-1 1-2 2-2 4h16c0-2-1-3-2-4 1-1 2-3 2-5 0-4-4-8-8-8z'/%3E%3Cpath d='M10 19v2'/%3E%3Cpath d='M14 19v2'/%3E%3Ccircle cx='9' cy='12' r='1'/%3E%3Ccircle cx='15' cy='12' r='1'/%3E%3C/svg%3E", // Cephalopod Icon
+        'Annelida': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5f3fc' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12c0-2.21 1.79-4 4-4s4 1.79 4 4-1.79 4-4 4-4-1.79-4-4z'/%3E%3Cpath d='M11 12c0-2.21 1.79-4 4-4s4 1.79 4 4-1.79 4-4 4'/%3E%3C/svg%3E", // Invertebrate Icon
+        'Novel': `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c084fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'></circle><path d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3'></path><line x1='12' y1='17' x2='12.01' y2='17'></line></svg>`)}`,
+        'Default': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5f3fc' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E" // Generic circle
+    };
+
+    // --- Helper to assign placeholder depths based on Phylum ---
+    const phylumToDepthMap = {
+        'Chordata': 800, 'Mollusca': 900, 'Annelida': 2200, 
+        'Cnidaria': 20, 'Proteobacteria': 7000, 'Default': 1500
+    };
+    
+    // --- Ocean Depth Zone definitions ---
+    const depthZones = [
+        { scientificName: 'Epipelagic', commonName: 'Sunlight Zone', min: 0, max: 200, bg: 'bg-sky-900/20' },
+        { scientificName: 'Mesopelagic', commonName: 'Twilight Zone', min: 201, max: 1000, bg: 'bg-sky-900/30' },
+        { scientificName: 'Bathypelagic', commonName: 'Midnight Zone', min: 1001, max: 4000, bg: 'bg-sky-900/40' },
+        { scientificName: 'Abyssopelagic', commonName: 'Abyss Zone', min: 4001, max: 6000, bg: 'bg-sky-900/50' },
+        { scientificName: 'Hadopelagic', commonName: 'Hadal Zone', min: 6001, max: 11000, bg: 'bg-sky-900/60' },
+    ];
+    
+    // --- GLOBAL STATE & DOM REFERENCES ---
+    const appContainer = document.getElementById('app-container');
+    const loadingModal = document.getElementById('loading-modal');
+    const detailsModal = document.getElementById('details-modal');
+    const tooltip = document.getElementById('blip-tooltip');
+    const modalContent = document.getElementById('modal-content');
+    
+    let currentDisplayData = []; 
+    let analysisResults = []; 
+    let currentFilter = 'all';
+
+
+    // =============================================================================
+    // 2. HELPER FUNCTIONS FOR API & DATA HANDLING
+    // =============================================================================
+    
+    /**
+     * Parses raw text from the textarea into a list of DNA sequences.
+     * Handles FASTA format by ignoring header lines (starting with '>').
+     */
+    function parseFasta(text) {
+        if (!text) return [];
+        const sequences = [];
+        const parts = text.split('>');
+        for (const part of parts) {
+            if (part.trim() === '') continue;
+            // Remove header line and join all other lines
+            const sequence = part.substring(part.indexOf('\n')).replace(/\s/g, '');
+            if (sequence) {
+                sequences.push(sequence);
+            }
+        }
+        return sequences;
+    }
+
+    /**
+     * Transforms the raw API response into the rich data structure the UI needs.
+     */
+    function transformApiDataToUiData(apiData) {
+        const known = apiData.known_matches || [];
+        const potential = apiData.potential_discoveries || [];
+        
+        const allMatches = [...known, ...potential];
+
+        return allMatches.map((item, index) => {
+            const isNovel = item.is_low_confidence;
+            const phylum = item.phylum || "Unknown";
+            const group = isNovel ? "Novel" : phylum;
+            
+            return {
+                id: item.id,
+                commonName: isNovel ? 'Potential Discovery' : `Phylum: ${phylum}`,
+                scientificName: item.sequence_snippet,
+                group: group,
+                confidence: parseFloat(item.confidence.toFixed(2)),
+                depth: phylumToDepthMap[phylum] || phylumToDepthMap['Default'],
+                abundance: isNovel ? 'Unknown' : 'Inferred',
+                desc: isNovel 
+                    ? `This sequence has a low confidence match (${item.confidence.toFixed(1)}%) to known databases, suggesting it may be a novel organism or from a poorly-documented lineage.`
+                    : `This sequence was identified as belonging to the phylum ${phylum} with high confidence.`,
+                image: logos[group] || logos['Default'],
+                taxonomy: { Phylum: phylum, Status: isNovel ? 'Unverified' : 'Verified' },
+                habitat: 'Predicted based on genomic markers.',
+                importance: 'Further analysis is required to determine ecological significance.'
+            };
+        });
+    }
+
+    // =============================================================================
+    // 3. PAGE TEMPLATES & RENDERING LOGIC
+    // =============================================================================
+
+    const page1Template = `
+        <main class="page-visible min-h-screen w-full flex flex-col items-center justify-center p-4">
+             <div class="mb-6">
+                 <svg width="80" height="80" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="text-cyan-400">
+                     <path d="M10 50 Q 25 20, 40 50 T 70 50 T 100 50" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round"/>
+                     <path d="M10 70 Q 25 40, 40 70 T 70 70 T 100 70" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.6"/>
+                     <circle cx="25" cy="50" r="5" fill="var(--c-secondary)"/>
+                     <circle cx="55" cy="50" r="5" fill="var(--c-secondary)"/>
+                     <circle cx="85" cy="50" r="5" fill="var(--c-secondary)"/>
+                 </svg>
+             </div>
+             <div class="text-center mb-8">
+                 <h1 class="font-orbitron text-5xl md:text-7xl font-black text-white tracking-widest title-glow glitch-effect" data-text="HeliXplore">HeliXplore</h1>
+                 <h2 class="font-space-grotesk text-xl md:text-2xl font-light text-cyan-300 mt-2 tracking-wide">Unveiling Unseen Worlds from Genetic Code</h2>
+             </div>
+             <div id="ai-core">
+                 <div class="core-ring ring1"></div>
+                 <div class="core-ring ring2"></div>
+                 <div class="core-ring ring3"></div>
+                 <div id="core-center" class="glassmorphism rounded-full">
+                     <textarea id="fasta-input" class="w-full h-32 bg-transparent rounded-lg p-4 text-gray-300 placeholder-gray-500 focus:outline-none resize-none font-mono text-sm" placeholder=">FASTA_SEQ_1\nATGCGTACGT...\n>FASTA_SEQ_2\nCGATTACGAT..."></textarea>
+                     <div class="flex items-center justify-center my-2 text-gray-400 w-full">
+                         <span class="flex-grow border-t border-gray-700/50"></span><span class="mx-2 text-xs">OR</span><span class="flex-grow border-t border-gray-700/50"></span>
+                     </div>
+                     <label for="file-upload" class="cursor-pointer inline-block bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 font-semibold py-2 px-5 rounded-lg transition-colors text-sm font-space-grotesk">Upload File</label>
+                     <input id="file-upload" type="file" class="hidden" accept=".fasta,.fa,.fna">
+                 </div>
+             </div>
+             <div id="validation-help" class="mt-4 text-center text-yellow-400 text-sm max-w-lg h-5"></div>
+             <div class="mt-8">
+                 <button id="analyze-btn" class="neon-button font-bold text-lg py-3 px-16 transition-transform font-orbitron tracking-wider">INITIATE ANALYSIS</button>
+             </div>
+        </main>
+    `;
+
+    const page2Template = `
+        <main class="page-visible relative">
+            <header class="sticky top-0 z-30 glassmorphism p-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="text-cyan-400">
+                        <path d="M10 50 Q 25 20, 40 50 T 70 50 T 100 50" stroke="currentColor" stroke-width="10" fill="none" stroke-linecap="round"/>
+                        <path d="M10 70 Q 25 40, 40 70 T 70 70 T 100 70" stroke="currentColor" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.6"/>
+                        <circle cx="25" cy="50" r="6" fill="var(--c-secondary)"/>
+                        <circle cx="55" cy="50" r="6" fill="var(--c-secondary)"/>
+                        <circle cx="85" cy="50" r="6" fill="var(--c-secondary)"/>
+                    </svg>
+                    <h1 class="font-orbitron text-xl font-bold text-white">Deep Dive Analysis</h1>
+                </div>
+                <button id="back-btn" class="font-space-grotesk bg-purple-500/20 hover:bg-purple-500/40 text-purple-300 font-semibold py-2 px-4 rounded-lg transition-colors text-sm">New Analysis</button>
+            </header>
+            <div id="results-layout" class="p-4 md:p-6 lg:p-8">
+                <aside id="side-panel"></aside>
+                <div id="depth-chart-container"></div>
+            </div>
+        </main>
+    `;
+    
+    // --- The rendering logic below remains mostly unchanged ---
+    // --- It now consumes the transformed API data ---
+    
+    function renderPage1() {
+        appContainer.innerHTML = page1Template;
+        bindPage1Listeners();
+    }
+    
+    function bindPage2Listeners() {
+        const backBtn = document.getElementById('back-btn');
+        backBtn.addEventListener('click', renderPage1);
+    }
+    
+    function generateResults(dataFromApi) {
+        analysisResults = dataFromApi; // Use the data passed from the API call
+        currentDisplayData = analysisResults;
+        currentFilter = 'all';
+
+        renderSidePanel(currentDisplayData);
+        renderDepthChart(currentDisplayData);
+    }
+
+    // --- Page 2 rendering functions (side panel, depth chart, modals) remain here ---
+    // --- They are unchanged from your original code, as they now receive data ---
+    // --- in the format they expect thanks to the transformApiDataToUiData function. ---
+
+    function renderSidePanel(data) {
+        const sidePanel = document.getElementById('side-panel');
+        sidePanel.className = "hightech-container glassmorphism rounded-lg p-4 flex flex-col gap-4"; // Ensure flex layout
+        const totalOrganisms = data.length;
+        const uniqueGroups = [...new Set(analysisResults.map(o => o.group))];
+        const highestConfidence = [...data].sort((a,b) => b.confidence - a.confidence)[0] || null;
+
+        sidePanel.innerHTML = `
+            <div>
+                <div class="space-y-4">
+                    <h2 class="font-orbitron text-xl font-bold text-cyan-300">Analysis Overview</h2>
+                    <div class="flex flex-col gap-4">
+                        <div id="highest-confidence-card" class="hightech-container glassmorphism rounded-lg p-4 text-center flex flex-col justify-center items-center cursor-pointer hover:bg-purple-500/10 transition-colors space-y-2" data-id="${highestConfidence ? highestConfidence.id : ''}">
+                                <p class="text-sm text-purple-300 uppercase tracking-wider">Highest Confidence Match</p>
+                                <p class="font-orbitron font-bold text-2xl text-white leading-tight">${highestConfidence ? highestConfidence.commonName : 'N/A'}</p>
+                                <p class="font-bold text-4xl" style="color: var(--c-primary);">${highestConfidence ? highestConfidence.confidence + '%' : 'N/A'}</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                                <div class="hightech-container glassmorphism rounded-lg p-3 flex flex-col justify-center items-center text-center"><p class="font-orbitron text-3xl font-bold">${totalOrganisms}</p><p class="text-sm text-cyan-400 leading-normal mt-1">Matches Shown</p></div>
+                                <div class="hightech-container glassmorphism rounded-lg p-3 flex flex-col justify-center items-center text-center"><p class="font-orbitron text-3xl font-bold">${[...new Set(data.map(o => o.group))].length}</p><p class="text-sm text-cyan-400 leading-normal mt-1">Groups Shown</p></div>
+                        </div>
+                    </div>
+                </div>
+                <hr class="border-purple-500/20 my-4"/>
+                <div>
+                    <label for="group-filter" class="font-space-grotesk text-sm text-purple-300">Filter by Group</label>
+                    <select id="group-filter" class="form-select mt-1 block w-full bg-transparent border border-purple-500/30 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="all" class="bg-gray-800">All Groups</option>
+                        ${uniqueGroups.map(group => `<option value="${group}" class="bg-gray-800" ${currentFilter === group ? 'selected' : ''}>${group}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+            <div class="flex flex-col flex-grow min-h-0">
+                <hr class="border-purple-500/20 mb-4"/>
+                <h3 class="font-space-grotesk text-sm text-purple-300 mb-2 flex-shrink-0">Matching Species</h3>
+                <div id="species-list" class="overflow-y-auto pr-2">
+                    ${[...data].sort((a, b) => b.confidence - a.confidence).map(org => `
+                        <div class="species-list-item glassmorphism rounded-md p-2 cursor-pointer hover:bg-cyan-500/20 transition-colors mb-2" data-id="${org.id}">
+                            <div class="flex items-center gap-3 text-sm">
+                                <img src="${org.image}" class="w-6 h-6 flex-shrink-0" alt="${org.group} icon"/>
+                                <span class="font-semibold text-white truncate pr-2 flex-grow">${org.commonName}</span>
+                                <span class="font-mono flex-shrink-0" style="color: var(--c-primary);">${org.confidence > 0 ? org.confidence.toFixed(1) + '%' : 'N/A'}</span>
+                            </div>
+                        </div>`).join('')}
+                </div>
+            </div>`;
+        
+        function clearActiveStates() {
+            document.querySelectorAll('.species-list-item.active, .bio-blip.active').forEach(el => el.classList.remove('active'));
+        }
+
+        const highestConfidenceCard = document.getElementById('highest-confidence-card');
+        if (highestConfidenceCard && highestConfidenceCard.dataset.id) {
+            highestConfidenceCard.addEventListener('click', function() {
+                clearActiveStates();
+                const orgId = this.dataset.id;
+                const targetBlip = document.querySelector(`.bio-blip[data-id='${orgId}']`);
+                const targetListItem = document.querySelector(`.species-list-item[data-id='${orgId}']`);
+                if (targetBlip) {
+                    targetBlip.classList.add('active');
+                    targetBlip.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if(targetListItem) targetListItem.classList.add('active');
+                }
+            });
+        }
+
+        document.querySelectorAll('.species-list-item').forEach(item => {
+            item.addEventListener('click', function() {
+                clearActiveStates();
+                this.classList.add('active');
+                const orgId = this.dataset.id;
+                const targetBlip = document.querySelector(`.bio-blip[data-id='${orgId}']`);
+                if (targetBlip) {
+                    targetBlip.classList.add('active');
+                    targetBlip.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        });
+
+        document.getElementById('group-filter').addEventListener('change', (e) => {
+            currentFilter = e.target.value;
+            currentDisplayData = (currentFilter === 'all') 
+                ? analysisResults
+                : analysisResults.filter(o => o.group === currentFilter);
+            renderSidePanel(currentDisplayData);
+            renderDepthChart(currentDisplayData);
+        });
+    }
+    
+    function renderDepthChart(data) {
+        const container = document.getElementById('depth-chart-container');
+        container.innerHTML = '';
+        container.className = 'flex flex-col gap-6';
+
+        if (data.length === 0) {
+            container.innerHTML = `
+                <div class="hightech-container glassmorphism rounded-lg p-8 text-center">
+                    <h3 class="font-orbitron text-xl font-bold text-cyan-300">No Matches Found</h3>
+                    <p class="text-gray-400 mt-2">No organisms match the current filter in this dataset.</p>
+                </div>
+            `;
+            return;
+        }
+
+        depthZones.forEach(zone => {
+            const zoneOrganisms = data.filter(org => org.depth >= zone.min && org.depth <= zone.max);
+            if (zoneOrganisms.length === 0 && data.length > 0) return;
+
+            const zoneWrapper = document.createElement('div');
+            zoneWrapper.className = `hightech-container depth-zone-wrapper ${zone.bg}`;
+            let blipsHTML = '';
+            zoneOrganisms.forEach(org => {
+                const depthInRange = org.depth - zone.min;
+                const zoneDepthSpan = Math.max(1, zone.max - zone.min);
+                const leftPercent = (depthInRange / zoneDepthSpan) * 100;
+                const blipImage = org.image ? `background-image: url("${org.image}")` : 'background-color: #010418';
+                const isNovel = org.group === 'Novel';
+                const animDuration = Math.random() * 5 + 8;
+                const animDelay = Math.random() * -8;
+
+                blipsHTML += `<div class="bio-blip ${isNovel ? 'blip-novel' : ''}" style="left: ${leftPercent}%; top: ${25 + Math.random() * 50}%; ${blipImage}; animation-duration: ${animDuration}s; animation-delay: ${animDelay}s;" data-id="${org.id}" data-name="${org.commonName}" data-depth="${org.depth}"></div>`;
+            });
+
+            zoneWrapper.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <h3 class="font-orbitron text-xl font-bold text-white">${zone.scientificName}</h3>
+                        <p class="text-sm text-cyan-400/80 font-space-grotesk -mt-1">${zone.commonName}</p>
+                    </div>
+                    <p class="text-sm text-cyan-300 font-mono pt-1">${zone.min}m - ${zone.max}m</p>
+                </div>
+                <div class="blip-container">${blipsHTML}</div>`;
+            container.appendChild(zoneWrapper);
+        });
+        
+        container.querySelectorAll('.bio-blip').forEach(blip => {
+            blip.addEventListener('mouseenter', e => {
+                tooltip.classList.remove('hidden');
+                tooltip.textContent = `${blip.dataset.name} (${blip.dataset.depth}m)`;
+                positionTooltip(e);
+            });
+            blip.addEventListener('mousemove', positionTooltip);
+            blip.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+            blip.addEventListener('click', () => {
+                    const orgId = parseInt(blip.dataset.id);
+                    const orgData = analysisResults.find(o => o.id == orgId); // Use == for type flexibility
+                    if(orgData) showDetails(orgData);
+            });
+        });
+    }
+    
+    function positionTooltip(e) {
+        const tooltipWidth = tooltip.offsetWidth;
+        const tooltipHeight = tooltip.offsetHeight;
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const margin = 15;
+
+        let left = e.clientX + margin;
+        let top = e.clientY + margin;
+
+        if (left + tooltipWidth > viewportWidth - margin) left = e.clientX - tooltipWidth - margin;
+        if (top + tooltipHeight > viewportHeight - margin) top = e.clientY - tooltipHeight - margin;
+        
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+    }
+
+    function showDetails(org) {
+        const noveltyScore = (100 - org.confidence).toFixed(1);
+        modalContent.innerHTML = `
+            <div class="scan-line"></div>
+            <button id="modal-close-btn-inner" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors z-20"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-1">
+                    <div class="w-full h-48 bg-black/20 rounded-lg mb-4 flex items-center justify-center p-4">
+                       <img src="${org.image}" alt="${org.commonName}" class="w-full h-full object-contain">
+                    </div>
+                    <h3 class="font-orbitron text-lg font-bold mb-3 tracking-widest" style="color: var(--c-primary);">AI METRICS</h3>
+                    <div class="space-y-3 font-space-grotesk text-sm">
+                        <div class="flex justify-between items-baseline"><p>Confidence:</p> <span class="font-bold text-xl text-white">${org.confidence > 0 ? org.confidence.toFixed(1) + '%' : 'N/A'}</span></div>
+                        <div class="flex justify-between items-baseline"><p>Novelty Score:</p> <span class="font-bold text-xl ${noveltyScore > 30 ? 'text-yellow-400' : 'text-white'}">${noveltyScore}%</span></div>
+                        <div class="flex justify-between items-baseline"><p>Abundance:</p> <span class="font-bold text-xl text-white">${org.abundance}</span></div>
+                        <div class="flex justify-between items-baseline"><p>Depth:</p> <span class="font-bold text-xl text-white">${org.depth}m</span></div>
+                    </div>
+                </div>
+                <div class="lg:col-span-2">
+                    <p class="text-md font-semibold text-purple-300 tracking-wider">${org.group}</p>
+                    <h2 class="text-4xl font-bold text-white mb-1 font-orbitron">${org.commonName}</h2>
+                    <p class="text-lg italic text-gray-400 mb-4">${org.scientificName}</p>
+                    <p class="font-sans text-gray-300 readable-text">${org.desc}</p>
+                    <hr class="border-purple-500/20 my-4"/>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                        <div><h3 class="font-orbitron text-lg font-bold mb-2 tracking-widest" style="color: var(--c-primary);">HABITAT</h3><p class="font-sans readable-text">${org.habitat||'Data not available.'}</p></div>
+                        <div><h3 class="font-orbitron text-lg font-bold mb-2 tracking-widest" style="color: var(--c-primary);">SIGNIFICANCE</h3><p class="font-sans readable-text">${org.importance||'Data not available.'}</p></div>
+                    </div>
+                    <hr class="border-purple-500/20 my-4"/>
+                    <div>
+                        <h3 class="font-orbitron text-lg font-bold mb-2 tracking-widest" style="color: var(--c-primary);">TAXONOMY</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 text-sm font-mono">
+                            ${Object.entries(org.taxonomy||{}).map(([key,value])=>`<div class="flex justify-between border-b border-white/10 pb-1"><span class="text-gray-400">${key}:</span> <span class="text-white text-right">${value}</span></div>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        detailsModal.classList.remove('opacity-0', 'pointer-events-none');
+        modalContent.classList.remove('scale-95');
+        document.getElementById('modal-close-btn-inner').addEventListener('click', hideDetails);
+    }
+    function hideDetails() {
+        detailsModal.classList.add('opacity-0', 'pointer-events-none');
+        modalContent.classList.add('scale-95');
+    }
+    detailsModal.addEventListener('click', (e) => e.target === detailsModal && hideDetails());
+
+    
+    // =============================================================================
+    // 4. MAIN APPLICATION LOGIC (REWRITTEN FOR API)
+    // =============================================================================
+    
+    function bindPage1Listeners() {
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const fastaInput = document.getElementById('fasta-input');
+        const fileInput = document.getElementById('file-upload');
+        const validationHelp = document.getElementById('validation-help');
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                const reader = new FileReader();
+                reader.onload = (event) => { fastaInput.value = event.target.result; };
+                reader.readAsText(fileInput.files[0]);
+            }
+        });
+        
+        // This is the core new logic for the analysis button
+        analyzeBtn.addEventListener('click', async () => {
+            validationHelp.textContent = '';
+            const sequences = parseFasta(fastaInput.value);
+
+            if (sequences.length === 0) {
+                validationHelp.textContent = 'No valid sequences found in input.';
+                return;
+            }
+            
+            // --- Show loading modal ---
+            const loadingStatus = document.getElementById('loading-status');
+            loadingModal.classList.remove('opacity-0', 'pointer-events-none');
+            loadingStatus.textContent = 'SENDING TO AI CORE...';
+
+            try {
+                // --- Make the API call to the Flask backend ---
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sequences: sequences })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server responded with status: ${response.status}`);
+                }
+
+                const apiResults = await response.json();
+                
+                loadingStatus.textContent = 'VISUALIZING RESULTS...';
+                
+                // --- Transform API data and render Page 2 ---
+                const uiData = transformApiDataToUiData(apiResults);
+                
+                setTimeout(() => {
+                    loadingModal.classList.add('opacity-0', 'pointer-events-none');
+                    appContainer.innerHTML = page2Template;
+                    bindPage2Listeners();
+                    generateResults(uiData); // Use the data from the API
+                    window.scrollTo(0, 0);
+                }, 1000);
+
+            } catch (error) {
+                console.error("Error during analysis:", error);
+                validationHelp.textContent = 'An error occurred. Check console for details.';
+                loadingModal.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+    }
+
+    // =============================================================================
+    // 5. INITIALIZATION & BACKGROUND EFFECTS
+    // =============================================================================
+    const backgroundWrap = document.getElementById('background-wrap');
+    // Bubbles
+    for (let i = 0; i < 25; i++) {
+        const bubble = document.createElement('div');
+        const size = Math.random() * 15 + 5;
+        const duration = Math.random() * 20 + 15;
+        const delay = Math.random() * -20;
+        const xDrift = (Math.random() - 0.5) * 100 + 'px';
+
+        bubble.className = 'bubble';
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${Math.random() * 100}%`;
+        bubble.style.animationDuration = `${duration}s`;
+        bubble.style.animationDelay = `${delay}s`;
+        bubble.style.setProperty('--x-drift', xDrift);
+        backgroundWrap.appendChild(bubble);
+    }
+
+    // Particle Effect
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    function createParticles() {
+        particles = [];
+        let particleCount = (canvas.width * canvas.height) / 10000;
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                size: Math.random() * 1.5 + 0.5
+            });
+        }
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+            if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+            ctx.fillStyle = `rgba(165, 243, 252, ${Math.random() * 0.4 + 0.1})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        createParticles();
+    });
+
+    createParticles();
+    animateParticles();
+    renderPage1(); // Initial render of the application
+});
+</script>
+</body>
+</html>

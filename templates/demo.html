@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>HeliXplorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet"/>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color:#010418; color:#e0e0e0; overflow-x:hidden; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .font-space-grotesk { font-family: 'Space Grotesk', sans-serif; }
+
+        #background-wrap{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;background:linear-gradient(180deg,#010418 0%,#001f3f 70%,#000c1a 100%);overflow:hidden}
+        .particle{position:absolute;background:rgba(66,212,255,0.4);border-radius:50%;animation:float 35s ease-in-out infinite}
+        @keyframes float{0%{transform:translateY(0) translateX(0);opacity:.4}50%{transform:translateY(-100vh) translateX(20px);opacity:.7}100%{transform:translateY(0) translateX(0);opacity:.4}}
+        #scan-grid{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,246,255,.05) 1px, transparent 1px),linear-gradient(90deg, rgba(0,246,255,.05) 1px, transparent 1px);background-size:3rem 3rem;animation:grid-pulse 8s linear infinite}
+        @keyframes grid-pulse{0%{opacity:0}50%{opacity:.5}100%{opacity:0}}
+
+        .glassmorphism{background:rgba(10,25,47,.75);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(57,255,20,.2);box-shadow:0 0 25px rgba(57,255,20,.1)}
+        
+        .hightech-container { position: relative; padding: 2px; }
+        .hightech-container::before, .hightech-container::after { content: ''; position: absolute; width: 2rem; height: 2rem; border-style: solid; border-color: rgba(57, 255, 20, 0.5); transition: all 0.3s ease; }
+        .hightech-container::before { top: 0; left: 0; border-width: 2px 0 0 2px; }
+        .hightech-container::after { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+        .hightech-container:hover::before, .hightech-container:hover::after { border-color: rgba(57, 255, 20, 1); box-shadow: 0 0 15px rgba(57, 255, 20, 0.5); }
+
+        .neon-button{transition:all .3s ease;box-shadow:0 0 5px #00f6ff, 0 0 15px #00f6ff;animation:pulse 2.5s infinite cubic-bezier(.4,0,.6,1)}
+        .neon-button:hover{transform:scale(1.02);animation-play-state:paused;box-shadow:0 0 10px #39ff14,0 0 30px #39ff14,0 0 60px #39ff14;background-color:#39ff14;color:#010418}
+        @keyframes pulse{0%,100%{box-shadow:0 0 5px #00f6ff,0 0 15px #00f6ff,0 0 25px #00f6ff}50%{box-shadow:0 0 8px #39ff14,0 0 25px #39ff14,0 0 50px #39ff14}}
+
+        ::-webkit-scrollbar{width:8px} ::-webkit-scrollbar-track{background:#010418} ::-webkit-scrollbar-thumb{background:#39ff14;border-radius:4px} ::-webkit-scrollbar-thumb:hover{background:#5eff3b}
+
+        .organism-card{transition:transform .4s ease, box-shadow .4s ease, ring .3s ease} 
+        .organism-card:hover{transform:translateY(-5px); box-shadow:0 0 20px rgba(57,255,20,.3)}
+        .animate-gentle-float{animation:gentle-float 12s ease-in-out infinite alternate}
+        .holographic-sphere{position:relative;width:100%;height:100%;border-radius:50%;border:1px solid rgba(57,255,20,.3);background:radial-gradient(circle, rgba(57,255,20,.05) 0%, rgba(57,255,20,0) 70%);display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;perspective:1000px}
+        .animate-3d-rotate{animation:rotate-3d 20s linear infinite}
+        @keyframes rotate-3d{from{transform:rotateY(0deg) rotateX(10deg)}to{transform:rotateY(360deg) rotateX(10deg)}}
+
+        .page-hidden{display:none;opacity:0} .page-visible{display:block;opacity:1;animation:fadeIn 1s ease-in-out} @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        
+        #validation-help { margin-top: 12px; text-align:left; font-size:0.95rem; }
+        .invalid-chars { color:#ffcc00; font-weight:700; }
+        .ambiguous-chars { color:#00f6ff; font-weight:700; }
+        .clean-preview { background:rgba(0,0,0,0.35); border-radius:8px; padding:.5rem; margin-top:.5rem; color:#e8ffe7; font-family:monospace; white-space:pre-wrap; word-break:break-all; }
+        .action-small { display:inline-block; padding:.45rem .65rem; border-radius:8px; font-weight:600; cursor:pointer; margin-right:.5rem; }
+        .btn-clean { background:#39ff14; color:#010418; }
+        .btn-details { background:#0ef; color:#00141a; }
+        .glow-divider { border-color: rgba(57, 255, 20, 0.3); box-shadow: 0 0 10px rgba(57, 255, 20, 0.3); }
+        .stat-card { background: rgba(0, 246, 255, 0.05); border: 1px solid rgba(0, 246, 255, 0.1); border-radius: 0.75rem; padding: 1rem; text-align: center; transition: background-color .3s; }
+        .dist-bar-bg { background-color: rgba(0, 246, 255, 0.1); border-radius: 4px; overflow: hidden; }
+        .dist-bar { background: linear-gradient(90deg, #39ff14, #00f6ff); border-radius: 4px; height: 100%; box-shadow: 0 0 8px #39ff14; transition: width 0.8s ease-out; }
+        
+        #loading-icon { animation: spin-dna 3s linear infinite; }
+        @keyframes spin-dna {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.05); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div id="background-wrap"></div>
+    <div id="scan-grid"></div>
+
+    <!-- PAGE 1 -->
+    <main id="page1" class="page-visible min-h-screen w-full flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl text-center hightech-container">
+            <h1 class="font-orbitron text-4xl md:text-6xl font-bold text-white mb-4">HeliXplorer</h1>
+            <h2 class="font-space-grotesk text-xl md:text-2xl font-light text-cyan-300 mb-10">Biodiversity Explorer</h2>
+
+            <div id="drop-zone" class="glassmorphism rounded-2xl p-6 md:p-8 w-full border-2 border-dashed border-gray-600 transition-all duration-300 relative overflow-hidden">
+                <div id="scanner-line"></div>
+                <textarea id="fasta-input" class="w-full h-48 bg-transparent border-none rounded-lg p-4 text-gray-300 placeholder-gray-500 focus:ring-2 focus:ring-green-400 focus:outline-none resize-none" placeholder=">Enter FASTA sequence here... (or paste raw sequence e.g. ATGACGATGACAGTAC). Type 'NOMATCH' to test no-match scenario."></textarea>
+
+                <div class="flex items-center justify-center my-4 text-gray-400">
+                    <span class="flex-grow border-t border-gray-700"></span>
+                    <span class="mx-4 text-sm font-space-grotesk">OR</span>
+                    <span class="flex-grow border-t border-gray-700"></span>
+                </div>
+                <label for="file-upload" class="cursor-pointer inline-block bg-gray-700/50 hover:bg-green-400/20 text-green-300 font-semibold py-3 px-6 rounded-lg transition-colors font-space-grotesk">
+                    Upload .FASTA File
+                </label>
+                <input id="file-upload" type="file" class="hidden" accept=".fasta,.fa,.fna">
+                <p id="file-name" class="text-gray-400 mt-3 text-sm h-5"></p>
+            </div>
+
+            <div id="validation-help" class="hidden"></div>
+            <p id="fasta-error" class="text-yellow-400 mt-4 text-sm hidden"></p>
+
+            <div class="mt-8">
+                <button id="analyze-btn" class="neon-button bg-cyan-500 text-gray-900 font-bold text-lg py-3 px-12 rounded-full transition-transform font-orbitron">Analyze</button>
+            </div>
+
+            <p class="mt-6 text-gray-400 font-space-grotesk">Decoding the Deep Sea with AI</p>
+        </div>
+    </main>
+
+    <!-- PAGE 2 -->
+    <main id="page2" class="page-hidden relative">
+        <header class="sticky top-0 z-10 glassmorphism p-4 flex justify-between items-center">
+            <h1 class="font-orbitron text-xl font-bold text-white">Analysis Results</h1>
+            <button id="back-btn" class="font-space-grotesk bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 font-semibold py-2 px-4 rounded-lg transition-colors text-sm">New Analysis</button>
+        </header>
+
+        <div id="results-container" class="relative px-4 md:px-8 lg:px-16 pb-20"></div>
+    </main>
+    
+    <!-- Scroll Controls -->
+    <div id="scroll-controls" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
+        <button id="scroll-up-btn" title="Scroll to top" class="hidden h-12 w-12 rounded-full bg-cyan-500/50 text-white backdrop-blur-sm transition-all hover:bg-cyan-500/80 hover:scale-110">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+            </svg>
+        </button>
+        <button id="scroll-down-btn" title="Scroll to bottom" class="hidden h-12 w-12 rounded-full bg-cyan-500/50 text-white backdrop-blur-sm transition-all hover:bg-cyan-500/80 hover:scale-110">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="details-modal" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 transition-opacity duration-300 opacity-0 pointer-events-none">
+        <div id="modal-content" class="glassmorphism rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 md:p-8 relative transform scale-95 transition-all duration-300"></div>
+    </div>
+    
+    <!-- Loading Modal -->
+    <div id="loading-modal" class="fixed inset-0 bg-black/80 flex-col items-center justify-center p-4 z-50 transition-opacity duration-300 opacity-0 pointer-events-none flex">
+        <div id="loading-icon" class="w-24 h-24 relative mb-6">
+            <svg class="w-full h-full text-cyan-400" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 2.5C23.7665 2.5 2.5 23.7665 2.5 50C2.5 76.2335 23.7665 97.5 50 97.5C76.2335 97.5 97.5 76.2335 97.5 50" stroke="#39ff14" stroke-width="5" stroke-linecap="round"/>
+                <path d="M97.5 50C97.5 23.7665 76.2335 2.5 50 2.5" stroke="url(#paint0_linear_1_2)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M26.4019 73.5981C18.9667 66.1629 14.5823 55.4546 15.0035 44.5035" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <path d="M44.5035 84.9965C55.4546 85.4177 66.1629 81.0333 73.5981 73.5981" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <path d="M84.9965 55.4965C85.4177 44.5454 81.0333 33.8371 73.5981 26.4019" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <path d="M55.4965 15.0035C44.5454 14.5823 33.8371 18.9667 26.4019 26.4019" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <defs>
+                <linearGradient id="paint0_linear_1_2" x1="50" y1="2.5" x2="97.5" y2="50" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#39ff14" stop-opacity="0"/>
+                <stop offset="1" stop-color="#39ff14"/>
+                </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        <h2 id="loading-status" class="font-orbitron text-2xl font-bold text-cyan-300 mb-4 tracking-widest">ANALYZING...</h2>
+        <div id="loading-results" class="text-center font-space-grotesk text-lg text-gray-300 space-y-2 opacity-0 transition-opacity duration-500">
+            <p>Organisms Found: <span id="organisms-found-count" class="font-bold text-green-400">0</span></p>
+            <p>Unique Groups: <span id="unique-groups-count" class="font-bold text-green-400">0</span></p>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const organisms = [
+                { id: 1, commonName: 'Blue Whale', scientificName: 'Balaenoptera musculus', group: 'Mammal', confidence: 99.8, depth: 300, depthRange: [0, 500], role: 'Filter Feeder', desc: 'The largest animal on Earth, primarily feeding on krill.', image: 'https://images.unsplash.com/photo-1528793858693-519a7a6b3303?q=80&w=2070&auto=format&fit=crop', animation: 'animate-gentle-float', taxonomy: { Kingdom: 'Animalia', Phylum: 'Chordata', Class: 'Mammalia', Order: 'Artiodactyla', Family: 'Balaenopteridae', Genus: 'Balaenoptera', Species: 'B. musculus' }, habitat: 'Global distribution, migrating from cold polar feeding grounds in summer to warmer tropical waters for breeding in winter.', discovery: 'By Carl Linnaeus in 1758.', importance: 'As a keystone species, it plays a significant role in maintaining the health and stability of marine ecosystems.' },
+                { id: 2, commonName: "Lion's Mane Jellyfish", scientificName: 'Cyanea capillata', group: 'Jellyfish', confidence: 97.2, depth: 20, depthRange: [0,100], role: 'Predator', desc: 'One of the largest known species of jellyfish.', image: 'https://images.unsplash.com/photo-1601449433199-5a526d17b4f5?q=80&w=1974&auto=format&fit=crop', animation: 'animate-gentle-float', taxonomy: { Kingdom: 'Animalia', Phylum: 'Cnidaria', Class: 'Scyzoa', Order: 'Semaeostomeae', Family: 'Cyaneidae', Genus: 'Cyanea', Species: 'C. capillata' }, habitat: 'Cold, boreal waters of the Arctic, northern Atlantic, and northern Pacific Oceans, typically staying within the top 20 meters.', discovery: 'By Carl Linnaeus in 1758.', importance: 'A major predator in its ecosystem, controlling populations of small fish, crustaceans, and other jellyfish.' },
+                { id: 3, commonName: 'Phytoplankton', scientificName: 'Prochlorococcus', group: 'Plankton', confidence: 99.1, depth: 5, depthRange: [0,200], role: 'Producer', desc: 'A key photosynthetic bacterium in the ocean.', image: 'https://images.unsplash.com/photo-1580190412439-e4b412a815a5?q=80&w=1969&auto=format&fit=crop', animation: 'animate-gentle-float', taxonomy: { Kingdom: 'Bacteria', Phylum: 'Cyanobacteria', Class: 'Cyanophyceae', Order: 'Synechococcales', Family: 'Synechococcaceae', Genus: 'Prochlorococcus', Species: 'P. marinus' }, habitat: 'Ubiquitous in nutrient-poor tropical and subtropical oceans, forming the absolute base of the marine food web.', discovery: 'By Sallie W. Chisholm & colleagues in 1986.', importance: 'The most abundant photosynthetic organism on Earth, responsible for a significant portion of global oxygen production.' },
+                { id: 5, commonName: 'Lanternfish', scientificName: 'Myctophidae', group: 'Deep-Sea Fish', confidence: 95.3, depth: 800, depthRange: [300,1500], role: 'Bioluminescent Predator', desc: 'Abundant deep-sea fish known for light organs.', image: 'https://upload.wikimedia.org/wikipedia/commons/2/23/Myctophum_punctatum_1.jpeg', animation: 'animate-gentle-float', taxonomy: { Kingdom: 'Animalia', Phylum: 'Chordata', Class: 'Actinopterygii', Order: 'Myctophiformes', Family: 'Myctophidae', Genus: 'Various', Species: 'Various' }, habitat: 'Deep waters worldwide, known for performing Diel Vertical Migration—ascending to surface waters at night to feed.', discovery: 'Family described by Theodore Gill in 1893.', importance: 'A critical link in the deep-sea food chain, transferring energy from plankton to larger predators.' },
+                { id: 6, commonName: 'Anglerfish', scientificName: 'Melanocetus johnsonii', group: 'Deep-Sea Fish', confidence: 96.8, depth: 2500, depthRange: [1000,4000], role: 'Predator', desc: 'Known for its bioluminescent lure.', image: 'https://ocean.si.edu/sites/default/files/styles/photo_full/public/2021-09/anglerfish_2.jpg', animation: 'animate-gentle-float', taxonomy: { Kingdom: 'Animalia', Phylum: 'Chordata', Class: 'Actinopterygii', Order: 'Lophiiformes', Family: 'Melanocetidae', Genus: 'Melanocetus', Species: 'M. johnsonii' }, habitat: 'The dark, crushing depths of the bathypelagic zone (1000-4000m), where sunlight never reaches.', discovery: 'By Albert Günther in 1864.', importance: 'A classic example of adaptation to deep-sea life, showcasing bioluminescence and unique reproductive strategies.' },
+                { id: 10, commonName: 'Giant Squid', scientificName: 'Architeuthis dux', group: 'Cephalopod', confidence: 93.1, depth: 4500, depthRange: [3000,6000], role: 'Apex Predator', desc: 'One of the largest living organisms.', image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Architeuthis.jpg/1024px-Architeuthis.jpg', animation: 'animate-gentle-float', taxonomy: { Kingdom: 'Animalia', Phylum: 'Mollusca', Class: 'Cephalopoda', Order: 'Oegopsida', Family: 'Architeuthidae', Genus: 'Architeuthis', Species: 'A. dux' }, habitat: 'Deep, cold waters globally, believed to inhabit depths from 300 to 1000 meters, famously battling sperm whales.', discovery: 'By Japetus Steenstrup in the 1850s.', importance: 'An apex predator of the deep sea, its existence has fueled myths and legends for centuries.' },
+                { id: 8, commonName: 'SAR11 Bacteria', scientificName: 'Pelagibacter ubique', group: 'Bacteria', confidence: 99.9, depth: 7000, depthRange: [0,10000], role: 'Nutrient Recycler', desc: 'Possibly the most numerous organism on Earth.', image: '', animation: 'animate-gentle-float', taxonomy: { Kingdom: 'Bacteria', Phylum: 'Proteobacteria', Class: 'Alphaproteobacteria', Order: 'Pelagibacterales', Family: 'Pelagibacteraceae', Genus: 'Pelagibacter', Species: 'P. ubique' }, habitat: 'Dominates the surface waters of all the world\'s oceans, thriving in nutrient-poor environments where other organisms struggle.', discovery: 'By Stephen Giovannoni\'s lab in 1990.', importance: 'Plays a critical role in the global carbon cycle by consuming dissolved organic carbon, making it available to the food web.' },
+            ];
+            const depthZones = [
+                { name: 'Sunlight Zone', min: 0, max: 200, color: 'text-cyan-300', bg: 'bg-gradient-to-b from-cyan-400/20 to-blue-500/10' },
+                { name: 'Twilight Zone', min: 201, max: 1000, color: 'text-blue-300', bg: 'bg-gradient-to-b from-blue-500/10 to-indigo-600/10' },
+                { name: 'Midnight Zone', min: 1001, max: 4000, color: 'text-indigo-300', bg: 'bg-gradient-to-b from-indigo-600/10 to-purple-800/20' },
+                { name: 'Abyss Zone', min: 4001, max: 6000, color: 'text-purple-300', bg: 'bg-gradient-to-b from-purple-800/20 to-black/30' },
+                { name: 'Hadal Zone', min: 6001, max: 11000, color: 'text-gray-400', bg: 'bg-gradient-to-b from-black/30 to-black/50' },
+            ];
+
+            const page1 = document.getElementById('page1');
+            const page2 = document.getElementById('page2');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const backBtn = document.getElementById('back-btn');
+            const fastaError = document.getElementById('fasta-error');
+            const validationHelp = document.getElementById('validation-help');
+            const fastaInput = document.getElementById('fasta-input');
+            const fileInput = document.getElementById('file-upload');
+            const fileNameDisplay = document.getElementById('file-name');
+            const scrollUpBtn = document.getElementById('scroll-up-btn');
+            const scrollDownBtn = document.getElementById('scroll-down-btn');
+            const loadingModal = document.getElementById('loading-modal');
+            const loadingStatus = document.getElementById('loading-status');
+            const loadingResults = document.getElementById('loading-results');
+            const organismsFoundCount = document.getElementById('organisms-found-count');
+            const uniqueGroupsCount = document.getElementById('unique-groups-count');
+
+            let fastaHeader = '';
+
+            const backgroundWrap = document.getElementById('background-wrap');
+            for (let i = 0; i < 28; i++) {
+                const p = document.createElement('div'); p.className = 'particle'; const s = Math.random() * 4 + 1; p.style.width = ${s}px; p.style.height = ${s}px; p.style.top = ${Math.random()*100}vh; p.style.left = ${Math.random()*100}vw; p.style.animationDelay = ${Math.random()*35}s; p.style.animationDuration = ${Math.random()*20+15}s; backgroundWrap.appendChild(p);
+            }
+
+            const dropZone = document.getElementById('drop-zone');
+            ['dragover','drop'].forEach(ev=>dropZone.addEventListener(ev,e=>e.preventDefault()));
+            dropZone.addEventListener('dragover',()=>dropZone.classList.add('drag-over'));
+            dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('drag-over'));
+            dropZone.addEventListener('drop',(e)=>{dropZone.classList.remove('drag-over');if(e.dataTransfer.files.length){fileInput.files=e.dataTransfer.files;handleFile(fileInput.files[0])}});
+            fileInput.addEventListener('change',()=>fileInput.files.length&&handleFile(fileInput.files[0]));
+            function handleFile(file){fileNameDisplay.textContent=file.name;const reader=new FileReader();reader.onload=(event)=>{fastaInput.value=event.target.result};reader.readAsText(file)}
+
+            const MIN_SEQUENCE_LENGTH = 6;
+            function parseAndValidateInput(text) {
+                text = (text || '').trim();
+                fastaHeader = '';
+                if (!text) return { valid: false, reason: 'empty', message: 'Input is empty.' };
+                let isFasta = text.startsWith('>');
+                const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
+                if (isFasta) {
+                    fastaHeader = lines[0];
+                }
+                let sequence = isFasta ? lines.slice(1).join('') : lines.join('');
+                sequence = sequence.replace(/\s+/g, '').toUpperCase();
+                if (!sequence) return { valid: false, reason: 'no-sequence', message: 'No sequence characters were detected.' };
+                const invalidMatches = sequence.match(/[^ACGTURYSWKMBDHVN\-]/gi) || [];
+                if (invalidMatches.length > 0) {
+                    const invalidUnique = [...new Set(invalidMatches)];
+                    const cleaned = sequence.replace(/[^ACGTURYSWKMBDHVN\-]/gi, '');
+                    return { valid: false, reason: 'invalid-characters', invalidChars: invalidUnique, sanitized: cleaned, original: text, message: Invalid characters found: ${invalidUnique.join(', ')}. };
+                }
+                if (sequence.length < MIN_SEQUENCE_LENGTH) {
+                    return { valid: false, reason: 'too-short', message: Sequence is too short (${sequence.length} bases). Minimum ${MIN_SEQUENCE_LENGTH} required., sanitized: sequence };
+                }
+                const ambiguousMatches = sequence.match(/[RYSWKMBDHVN]/gi) || [];
+                if (ambiguousMatches.length > 0) {
+                    return { valid: true, reason: 'ambiguous-characters', ambiguousChars: [...new Set(ambiguousMatches)], message: Ambiguous IUPAC codes found: ${[...new Set(ambiguousMatches)].join(', ')}. Analysis will proceed. };
+                }
+                return { valid: true, reason: 'ok', message: 'Valid sequence.' };
+            }
+
+            function showValidationHelp(obj) {
+                validationHelp.classList.remove('hidden');
+                fastaError.classList.add('hidden');
+                validationHelp.innerHTML = ''; 
+                if (!obj) { validationHelp.classList.add('hidden'); return; }
+                if (obj.reason === 'invalid-characters') {
+                    const invalidHtml = <div class="invalid-chars">⚠ Invalid characters detected: ${obj.invalidChars.join(', ')}</div>;
+                    const cleanedPreview = obj.sanitized.length ? <div class="clean-preview">${obj.sanitized}</div> : <div class="clean-preview">[No valid bases remain after cleaning]</div>;
+                    validationHelp.innerHTML = `<div>${invalidHtml}<p class="text-gray-300 mt-2">You can use the cleaned version or edit the sequence manually.</p>${cleanedPreview}
+                        <div style="margin-top:.5rem">
+                            <button id="use-clean-btn" class="action-small btn-clean">Use Cleaned & Analyze</button>
+                        </div></div>`;
+                    document.getElementById('use-clean-btn').addEventListener('click', () => {
+                        fastaInput.value = >auto_cleaned_sequence\n${obj.sanitized};
+                        analyzeBtn.click();
+                    });
+                    return;
+                }
+                if (obj.reason === 'ambiguous-characters') {
+                     validationHelp.innerHTML = <div class="ambiguous-chars">ℹ Ambiguous codes found: ${obj.ambiguousChars.join(', ')}. The AI will interpret these standard IUPAC codes during analysis.</div>;
+                     return;
+                }
+                fastaError.classList.remove('hidden');
+                fastaError.textContent = ⚠ ${obj.message};
+                validationHelp.classList.add('hidden');
+            }
+            
+            analyzeBtn.addEventListener('click', () => {
+                const text = fastaInput.value || '';
+                const validationResult = parseAndValidateInput(text);
+                
+                validationHelp.classList.add('hidden'); 
+                fastaError.classList.add('hidden');
+                if (!validationResult.valid) {
+                    showValidationHelp(validationResult);
+                    return;
+                }
+
+                showLoadingScreen(text);
+            });
+
+            function showLoadingScreen(text) {
+                loadingStatus.textContent = "ANALYZING...";
+                loadingResults.classList.add('opacity-0');
+                loadingModal.classList.remove('opacity-0', 'pointer-events-none');
+
+                const isNoMatch = text.toUpperCase().includes('NOMATCH');
+
+                setTimeout(() => {
+                    if (isNoMatch) {
+                        loadingStatus.textContent = "NO MATCHES FOUND";
+                        setTimeout(() => {
+                            loadingModal.classList.add('opacity-0', 'pointer-events-none');
+                            page1.classList.replace('page-visible', 'page-hidden');
+                            page2.classList.replace('page-hidden', 'page-visible');
+                            generateNoMatchPage();
+                            window.scrollTo(0, 0);
+                        }, 1500);
+                    } else {
+                        loadingStatus.textContent = "MATCHES FOUND";
+                        const totalOrganisms = organisms.length;
+                        const uniqueGroups = [...new Set(organisms.map(o => o.group))].length;
+                        organismsFoundCount.textContent = totalOrganisms;
+                        uniqueGroupsCount.textContent = uniqueGroups;
+                        loadingResults.classList.remove('opacity-0');
+
+                        setTimeout(() => {
+                            loadingModal.classList.add('opacity-0', 'pointer-events-none');
+                            page1.classList.replace('page-visible', 'page-hidden');
+                            page2.classList.replace('page-hidden', 'page-visible');
+                            generateResults();
+                            window.scrollTo(0, 0);
+                            setTimeout(() => window.dispatchEvent(new Event('scroll')), 100);
+                        }, 2000);
+                    }
+                }, 2500);
+            }
+            
+            backBtn.addEventListener('click', () => {
+                page2.classList.replace('page-visible', 'page-hidden');
+                page1.classList.replace('page-hidden', 'page-visible');
+                document.getElementById('results-container').innerHTML = '';
+                scrollUpBtn.classList.add('hidden');
+                scrollDownBtn.classList.add('hidden');
+            });
+
+            function generateNoMatchPage() {
+                 const container = document.getElementById('results-container');
+                container.innerHTML = `
+                    <div class="glassmorphism rounded-xl p-8 my-10 text-center">
+                        <h2 class="font-orbitron text-4xl font-bold text-cyan-300 mb-4">Potential New Discovery</h2>
+                        <p class="font-space-grotesk text-lg text-gray-300 max-w-2xl mx-auto">
+                            The provided eDNA sequence does not correspond to any known organism in our current biodiversity database. This could indicate a novel species or a sequence from a previously uncatalogued life form.
+                        </p>
+                        <div class="holographic-sphere w-48 h-48 mx-auto my-8">
+                            <div class="animate-3d-rotate w-full h-full flex items-center justify-center text-green-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+                                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M12 21a9 9 0 110-18 9 9 0 010 18z" />
+                                </svg>
+                            </div>
+                        </div>
+                         <p class="text-gray-400">Consider submitting your findings to a global genetic database to contribute to scientific discovery.</p>
+                    </div>
+                `;
+            }
+
+            function generateResults() {
+                const container = document.getElementById('results-container');
+                container.innerHTML = '';
+                
+                // --- Create and Add Summary Panel ---
+                const totalOrganisms = organisms.length;
+                const uniqueGroups = [...new Set(organisms.map(o => o.group))].length;
+                const uniquePhylums = [...new Set(organisms.map(o => o.taxonomy.Phylum))].length;
+                const highestConfidence = organisms.reduce((max, o) => o.confidence > max.confidence ? o : max, organisms[0]);
+                const avgConfidence = (organisms.reduce((sum, o) => sum + o.confidence, 0) / totalOrganisms).toFixed(1);
+                
+                const zoneCounts = depthZones.map(zone => {
+                    const count = organisms.filter(o => o.depth >= zone.min && o.depth <= zone.max).length;
+                    return { name: zone.name.replace(' Zone', ''), count: count };
+                });
+                const maxZoneCount = Math.max(...zoneCounts.map(z => z.count));
+
+                const summaryPanel = document.createElement('div');
+                summaryPanel.className = 'glassmorphism rounded-xl p-6 my-6';
+                summaryPanel.innerHTML = `
+                    <h2 class="font-orbitron text-2xl font-bold text-cyan-300 mb-4 border-b border-cyan-500/20 pb-2">Analysis Overview</h2>
+                    ${fastaHeader ? <p class="font-space-grotesk text-sm text-gray-400 mb-4 break-all">Sequence ID: <span class="text-gray-200">${fastaHeader}</span></p> : ''}
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="stat-card">
+                            <p class="text-sm text-cyan-400">Organisms Found</p>
+                            <p class="font-orbitron text-3xl font-bold text-white">${totalOrganisms}</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="text-sm text-cyan-400">Unique Groups</p>
+                            <p class="font-orbitron text-3xl font-bold text-white">${uniqueGroups}</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="text-sm text-cyan-400">Phylums Found</p>
+                            <p class="font-orbitron text-3xl font-bold text-white">${uniquePhylums}</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="text-sm text-cyan-400">Avg. Confidence</p>
+                            <p class="font-orbitron text-3xl font-bold text-white">${avgConfidence}%</p>
+                        </div>
+                        <div id="top-match-card" data-scroll-to="organism-card-${highestConfidence.id}" class="stat-card col-span-2 flex flex-col justify-center items-center bg-cyan-500/10 border-cyan-400/30 cursor-pointer hover:bg-cyan-500/20">
+                            <p class="text-sm text-cyan-300 uppercase tracking-widest">Highest Confidence Match</p>
+                            <img src="${highestConfidence.image}" onerror="this.style.display='none'" class="w-20 h-20 rounded-full object-cover my-2 border-2 border-green-400/50">
+                            <p class="font-orbitron text-lg font-bold text-white text-center">${highestConfidence.commonName}</p>
+                            <p class="text-green-400 font-bold text-2xl">${highestConfidence.confidence}%</p>
+                        </div>
+                         <div class="stat-card col-span-2">
+                             <h3 class="font-space-grotesk text-lg text-cyan-300 mb-3">Distribution by Zone</h3>
+                             <div class="space-y-2 text-left text-sm h-full flex flex-col justify-center">
+                                ${zoneCounts.map(zone => `
+                                    <div class="grid grid-cols-3 items-center gap-2">
+                                        <span class="col-span-1 truncate">${zone.name}</span>
+                                        <div class="col-span-2 dist-bar-bg h-4">
+                                            <div class="dist-bar" style="width: ${maxZoneCount > 0 ? (zone.count / maxZoneCount) * 100 : 0}%"></div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                             </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(summaryPanel);
+                
+                document.getElementById('top-match-card').addEventListener('click', function() {
+                    const targetId = this.dataset.scrollTo;
+                    const targetElement = document.getElementById(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        targetElement.classList.add('ring-2', 'ring-offset-2', 'ring-offset-blue-900/50', 'ring-green-400');
+                        setTimeout(() => {
+                           targetElement.classList.remove('ring-2', 'ring-offset-2', 'ring-offset-blue-900/50', 'ring-green-400');
+                        }, 2500);
+                    }
+                });
+
+                // --- Generate Depth Zones and Organism Cards ---
+                let currentZoneIndex = -1;
+                let isFirstZone = true;
+                organisms.sort((a, b) => a.depth - b.depth).forEach(org => {
+                    const zoneIndex = depthZones.findIndex(z => org.depth >= z.min && org.depth <= z.max);
+                    if (zoneIndex !== currentZoneIndex) {
+                        currentZoneIndex = zoneIndex;
+                        if (currentZoneIndex === -1) return;
+                        const zone = depthZones[currentZoneIndex];
+                        const zoneDiv = document.createElement('div');
+                        
+                        const paddingClass = isFirstZone ? 'pb-10' : 'py-10';
+                        const borderClass = isFirstZone ? '' : 'border-t border-cyan-500/20';
+                        zoneDiv.className = ${paddingClass} ${borderClass} ${zone.bg};
+                        
+                        zoneDiv.innerHTML = <h2 class="font-orbitron text-3xl font-bold ${zone.color} mb-8 sticky top-16 px-4 md:px-0">${zone.name} (${zone.min}m - ${zone.max}m)</h2>;
+                        container.appendChild(zoneDiv);
+                        isFirstZone = false;
+                    }
+                    container.lastChild.appendChild(createOrganismCard(org));
+                });
+            }
+
+            function createOrganismCard(org) {
+                const card=document.createElement('div');
+                card.id = organism-card-${org.id};
+                card.className=organism-card glassmorphism rounded-xl mb-6 p-4 flex flex-col md:flex-row items-center gap-4 cursor-pointer ${org.animation};
+                const placeholder=<div class="w-full h-full flex items-center justify-center"><div class="holographic-sphere w-24 h-24"><div class="animate-3d-rotate w-full h-full flex items-center justify-center"><svg class="w-12 h-12 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L15.5 4L19 2L22 5L19 8L22 11L19 14L22 17L19 20L15.5 22L12 20L8.5 22L5 20L2 17L5 14L2 11L5 8L2 5L5 2L8.5 4L12 2Z"/><path d="M12 2V20"/><path d="M5 8L2 5L5 2"/><path d="M19 8L22 5L19 2"/><path d="M5 14L2 17L5 20"/><path d="M19 14L22 17L19 20"/></svg></div></div></div>;
+                card.innerHTML=<div class="w-full md:w-32 h-32 flex-shrink-0">${org.image?<img src="${org.image}" alt="${org.commonName}" class="w-full h-full object-cover rounded-lg" onerror='this.parentElement.innerHTML=${JSON.stringify(placeholder)}'>:placeholder}</div><div class="text-center md:text-left font-space-grotesk"><p class="text-sm font-semibold text-cyan-400">${org.group}</p><h3 class="text-xl font-bold text-white">${org.commonName}</h3><p class="text-md italic text-gray-400">${org.scientificName}</p></div><div class="mt-2 md:mt-0 md:ml-auto text-center md:text-right font-orbitron"><p class="text-lg font-semibold text-green-400">Match: ${org.confidence}%</p><p class="text-sm text-gray-400">Depth: ${org.depth}m</p></div>;
+                card.addEventListener('click',()=>showDetails(org));return card;
+            }
+            const detailsModal=document.getElementById('details-modal');const modalContent=document.getElementById('modal-content');
+            function showDetails(org) {
+                modalContent.innerHTML=<div class="hightech-container relative p-2"><button id="modal-close-btn-inner" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors z-20"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button><div class="absolute inset-0 z-0 opacity-5 overflow-hidden flex items-center justify-center pointer-events-none"><div class="holographic-sphere w-64 h-64"><div class="animate-3d-rotate w-full h-full flex items-center justify-center"><svg class="w-32 h-32 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L15.5 4L19 2L22 5L19 8L22 11L19 14L22 17L19 20L15.5 22L12 20L8.5 22L5 20L2 17L5 14L2 11L5 8L2 5L5 2L8.5 4L12 2Z"/><path d="M12 2V20"/><path d="M5 8L2 5L5 2"/><path d="M19 8L22 5L19 2"/><path d="M5 14L2 17L5 20"/><path d="M19 14L22 17L19 20"/></svg></div></div></div><div class="relative z-10"><div class="text-center mb-6 font-space-grotesk"><p class="text-md font-semibold text-cyan-400">${org.group}</p><h2 class="text-4xl font-bold text-white mb-1 font-orbitron">${org.commonName}</h2><p class="text-lg italic text-gray-400">${org.scientificName}</p><p class="text-gray-300 mt-4 font-sans">${org.desc}</p></div><hr class="glow-divider my-6"><div class="space-y-6 text-left"><div><h3 class="font-orbitron text-xl font-bold text-green-400 mb-3 uppercase tracking-widest">🔬 Taxonomy</h3><dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-gray-300 font-space-grotesk">${Object.entries(org.taxonomy||{}).map(([key,value])=><dt class="font-semibold col-span-1">${key}</dt><dd class="italic col-span-1">${value}</dd>).join('')}</dl></div><hr class="glow-divider my-6"><div class="grid grid-cols-1 md:grid-cols-3 gap-6 font-space-grotesk"><div><h3 class="font-orbitron text-xl font-bold text-green-400 mb-3 uppercase tracking-widest">🌍 Habitat</h3><p class="font-sans">${org.habitat||'Data not available.'}</p></div><div><h3 class="font-orbitron text-xl font-bold text-green-400 mb-3 uppercase tracking-widest">🧪 Discovery</h3><p class="font-sans">${org.discovery||'Data not available.'}</p></div><div><h3 class="font-orbitron text-xl font-bold text-green-400 mb-3 uppercase tracking-widest">⚡ Importance</h3><p class="font-sans">${org.importance||'Data not available.'}</p></div></div></div></div></div>;
+                detailsModal.classList.remove('opacity-0','pointer-events-none');modalContent.classList.remove('scale-95');document.getElementById('modal-close-btn-inner').addEventListener('click',hideDetails);
+            }
+            function hideDetails(){detailsModal.classList.add('opacity-0','pointer-events-none');modalContent.classList.add('scale-95')}
+            detailsModal.addEventListener('click',(e)=>e.target===detailsModal&&hideDetails());
+
+            scrollUpBtn.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            scrollDownBtn.addEventListener('click', () => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); });
+
+            window.addEventListener('scroll', () => {
+                if (!page2.classList.contains('page-visible')) { return; }
+                const scrollHeight = document.documentElement.scrollHeight;
+                const clientHeight = document.documentElement.clientHeight;
+                const scrollTop = window.scrollY;
+                if (scrollTop > 200) { scrollUpBtn.classList.remove('hidden'); } 
+                else { scrollUpBtn.classList.add('hidden'); }
+                if (scrollTop + clientHeight < scrollHeight - 200) { scrollDownBtn.classList.remove('hidden'); } 
+                else { scrollDownBtn.classList.add('hidden'); }
+            });
+
+        });
+    </script>
+</body>
+</html>
