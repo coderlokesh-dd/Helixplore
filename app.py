@@ -5,6 +5,7 @@ import numpy as np
 import tensorflow as tf
 import joblib
 from flask import Flask, request, jsonify, render_template
+from knowledge_loader import PhylumKnowledgeBase
 
 # =============================================================================
 # 1. Initialize Flask App and Load Model Components
@@ -22,6 +23,7 @@ try:
     label_encoder = joblib.load(ENCODER_FILE)
     with open(PARAMS_FILE, 'r') as f:
         max_length = int(f.read())
+    kb = PhylumKnowledgeBase()
     
     print("Model and components loaded successfully.")
 
@@ -71,18 +73,40 @@ def analyze():
         predictions = model.predict(processed_sequences)
 
         all_results = []
+        num_classes = len(label_encoder.classes_)
         for i, seq in enumerate(sequences):
-            pred_index = np.argmax(predictions[i])
-            confidence = float(predictions[i][pred_index])
+            probs = predictions[i]
+            pred_index = np.argmax(probs)
+            confidence = float(probs[pred_index])
             phylum = label_encoder.inverse_transform([pred_index])[0]
+            
+            # Top 3 predictions
+            top_3_idx = np.argsort(probs)[-3:][::-1]
+            top_predictions = []
+            for idx in top_3_idx:
+                top_predictions.append({
+                    "phylum": label_encoder.inverse_transform([idx])[0],
+                    "probability": float(probs[idx]) * 100
+                })
+                
+            # Novelty score
+            safe_probs = np.maximum(probs, 1e-9)
+            entropy = -np.sum(safe_probs * np.log(safe_probs))
+            max_entropy = np.log(num_classes)
+            novelty_score = float(entropy / max_entropy) if max_entropy > 0 else 0.0
 
-            all_results.append({
+            result = {
                 'id': i,
                 'phylum': phylum,
                 'confidence': confidence * 100,
                 'sequence_snippet': seq[:60] + ('...' if len(seq) > 60 else ''),
-                'is_low_confidence': confidence < 0.70
-            })
+                'is_low_confidence': confidence < 0.70,
+                'novelty_score': novelty_score,
+                'top_predictions': top_predictions
+            }
+            # Enrich with knowledge base
+            result = kb.enrich_result(result)
+            all_results.append(result)
         
         # Separate into high and low confidence lists
         known_matches = [r for r in all_results if not r['is_low_confidence']]
